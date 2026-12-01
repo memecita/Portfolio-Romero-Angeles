@@ -1,4 +1,3 @@
-
 const proyectos = [
     {
         nombre: "Portfolio 2025",
@@ -36,83 +35,49 @@ const proyectos = [
         enlace: "https://memecita.github.io/Carrusel-Pastel/"
     },
     {
-        nombre: "Home Básica",
-        descripcion: "Primer Proyecto de Figma.",
-        imagen: "proyecto7.png",
-        tecnologias: ["FIGMA"],
-        enlace: "https://www.figma.com/design/ZFCngBwVRWJCbiSKNQC3gv/Storeme?node-id=0-1&p=f&t=vzpIdodKZKv1GvSE-0"
-    },
-    {
         nombre: "Página con Figma",
         descripcion: "Biblioteca virtual con varias secciones.",
         imagen: "Proyecto 6.png",
         tecnologias: ["FIGMA"],
         enlace: "https://www.figma.com/design/9rvaevp0sTdJCTIq0Fka0f/Sin-t%C3%ADtulo?node-id=14-144&t=hcdxjgM12nItZGRp-0"
-    }  
+    }
 ];
 
 let cuantasVeVisible = 4;
 let posicion = 0;
 
+const track = document.getElementById("carrusel-track");
+const indicadores = document.getElementById("indicadores-proyectos");
+const btnAnterior = document.getElementById("btn-anterior");
+const btnSiguiente = document.getElementById("btn-siguiente");
 
-function ajustarCarrusel() {
-
-    let nuevaCantidad;
-
-    if (window.innerWidth <= 600) {
-        nuevaCantidad = 1;
-    } else if (window.innerWidth <= 900) {
-        nuevaCantidad = 2;
-    } else {
-        nuevaCantidad = 4;
+function obtenerCantidadVisible() {
+    if (window.innerWidth <= 650) {
+        return 1;
+    } else if (window.innerWidth <= 950) {
+        return 2;
     }
-
-    if (nuevaCantidad !== cuantasVeVisible) {
-        cuantasVeVisible = nuevaCantidad;
-        posicion = 0;
-
-        renderizarIndicadores();
-        aplicarDesplazamiento();
-    }
+    return 4;
 }
 
-window.addEventListener("resize", ajustarCarrusel);
-
-
-
 function renderizarProyectos() {
-
-    let track = document.getElementById("carrusel-track");
     track.innerHTML = "";
 
     proyectos.forEach(function(proyecto) {
-
-        let tarjeta = document.createElement("div");
+        const tarjeta = document.createElement("article");
         tarjeta.classList.add("proyecto-card");
 
-        let etiquetas = "";
-
-        proyecto.tecnologias.forEach(function(tecnologia) {
-            etiquetas += `<span>${tecnologia}</span>`;
-        });
+        const etiquetas = proyecto.tecnologias.map(function(tecnologia) {
+            return `<span>${tecnologia}</span>`;
+        }).join("");
 
         tarjeta.innerHTML = `
-            <img src="${proyecto.imagen}" alt="${proyecto.nombre}">
-
+            <img src="${proyecto.imagen}" alt="Vista previa de ${proyecto.nombre}">
             <div class="proyecto-info">
-
                 <h3>${proyecto.nombre}</h3>
-
                 <p>${proyecto.descripcion}</p>
-
-                <div class="tags">
-                    ${etiquetas}
-                </div>
-
-                <a href="${proyecto.enlace}" target="_blank">
-                    Ver proyecto
-                </a>
-
+                <div class="tags">${etiquetas}</div>
+                <a href="${proyecto.enlace}" target="_blank" rel="noopener noreferrer">Ver proyecto</a>
             </div>
         `;
 
@@ -120,63 +85,39 @@ function renderizarProyectos() {
     });
 
     renderizarIndicadores();
-    actualizarFlechas();
+    actualizarCarrusel();
 }
 
 function renderizarIndicadores() {
-
-    let contenedor = document.getElementById("indicadores-proyectos");
-    contenedor.innerHTML = "";
-
-    let totalPaginas = Math.ceil(proyectos.length / cuantasVeVisible);
+    indicadores.innerHTML = "";
+    const totalPaginas = Math.ceil(proyectos.length / cuantasVeVisible);
 
     for (let i = 0; i < totalPaginas; i++) {
-
-        let punto = document.createElement("button");
+        const punto = document.createElement("button");
+        punto.type = "button";
         punto.classList.add("punto-proyecto");
+        punto.setAttribute("aria-label", "Ir a la página " + (i + 1));
 
-        if (i === posicion) {
-            punto.classList.add("activo");
-        }
-
-        punto.onclick = function() {
+        punto.addEventListener("click", function() {
             posicion = i;
-            aplicarDesplazamiento();
-        };
+            actualizarCarrusel();
+        });
 
-        contenedor.appendChild(punto);
+        indicadores.appendChild(punto);
     }
 }
-function moverCarrusel(direccion) {
 
-    let totalPaginas = Math.ceil(proyectos.length / cuantasVeVisible);
+function actualizarCarrusel() {
+    const tarjeta = track.querySelector(".proyecto-card");
+    if (!tarjeta) return;
 
-    posicion = posicion + direccion;
-
-    if (posicion < 0) {
-        posicion = 0;
-    }
+    const espacio = parseFloat(getComputedStyle(track).gap) || 0;
+    const anchoTarjeta = tarjeta.getBoundingClientRect().width;
+    const totalPaginas = Math.ceil(proyectos.length / cuantasVeVisible);
 
     if (posicion >= totalPaginas) {
         posicion = totalPaginas - 1;
     }
-
-    aplicarDesplazamiento();
-}
-
-function aplicarDesplazamiento() {
-
-    let track = document.getElementById("carrusel-track");
-    let tarjeta = track.children[0];
-
-    if (!tarjeta) {
-        return;
-    }
-
-    let anchoTarjeta = tarjeta.offsetWidth;
-    let espacio = parseFloat(getComputedStyle(track).gap) || 0;
-
-    let totalPaginas = Math.ceil(proyectos.length / cuantasVeVisible);
 
     let primeraTarjeta = posicion * cuantasVeVisible;
 
@@ -184,60 +125,159 @@ function aplicarDesplazamiento() {
         primeraTarjeta = Math.max(0, proyectos.length - cuantasVeVisible);
     }
 
-    let desplazamiento = primeraTarjeta * (anchoTarjeta + espacio);
+    const desplazamiento = primeraTarjeta * (anchoTarjeta + espacio);
+    track.style.transform = `translateX(-${desplazamiento}px)`;
 
-    track.style.transform = "translateX(-" + desplazamiento + "px)";
+    btnAnterior.disabled = posicion === 0;
+    btnSiguiente.disabled = posicion === totalPaginas - 1;
 
-    actualizarFlechas();
-    actualizarPuntos();
+    document.querySelectorAll(".punto-proyecto").forEach(function(punto, indice) {
+        punto.classList.toggle("activo", indice === posicion);
+        punto.setAttribute("aria-current", indice === posicion ? "true" : "false");
+    });
 }
 
-function actualizarFlechas() {
+function moverCarrusel(direccion) {
+    const totalPaginas = Math.ceil(proyectos.length / cuantasVeVisible);
+    posicion += direccion;
 
-    let anterior = document.getElementById("btn-anterior");
-    let siguiente = document.getElementById("btn-siguiente");
+    if (posicion < 0) posicion = 0;
+    if (posicion >= totalPaginas) posicion = totalPaginas - 1;
 
-    let totalPaginas = Math.ceil(proyectos.length / cuantasVeVisible);
-
-    anterior.disabled = (posicion === 0);
-    siguiente.disabled = (posicion === totalPaginas - 1);
+    actualizarCarrusel();
 }
 
+function ajustarCarrusel() {
+    const nuevaCantidad = obtenerCantidadVisible();
 
-function actualizarPuntos() {
+    if (nuevaCantidad !== cuantasVeVisible) {
+        cuantasVeVisible = nuevaCantidad;
+        posicion = 0;
+        renderizarIndicadores();
+    }
 
-    let puntos = document.querySelectorAll(".punto-proyecto");
+    actualizarCarrusel();
+}
 
-    puntos.forEach(function(punto, i) {
+function cambiarTema() {
+    document.body.classList.toggle("oscuro");
 
-        if (i === posicion) {
-            punto.classList.add("activo");
-        } else {
-            punto.classList.remove("activo");
-        }
+    const boton = document.getElementById("btn-tema");
+    const estaOscuro = document.body.classList.contains("oscuro");
 
+    boton.textContent = estaOscuro ? "Modo Claro" : "Modo Oscuro";
+    boton.setAttribute("aria-pressed", estaOscuro ? "true" : "false");
+}
+
+function configurarMenu() {
+    const boton = document.getElementById("menu-toggle");
+    const menu = document.getElementById("menu-principal");
+
+    boton.addEventListener("click", function() {
+        const abierto = menu.classList.toggle("menu-abierto");
+        boton.classList.toggle("activo", abierto);
+        boton.setAttribute("aria-expanded", abierto ? "true" : "false");
+        boton.setAttribute("aria-label", abierto ? "Cerrar menú" : "Abrir menú");
+    });
+
+    menu.querySelectorAll("a").forEach(function(enlace) {
+        enlace.addEventListener("click", function() {
+            menu.classList.remove("menu-abierto");
+            boton.classList.remove("activo");
+            boton.setAttribute("aria-expanded", "false");
+            boton.setAttribute("aria-label", "Abrir menú");
+        });
     });
 }
 
 document.addEventListener("DOMContentLoaded", function() {
+    cuantasVeVisible = obtenerCantidadVisible();
 
-    ajustarCarrusel();
     renderizarProyectos();
+    configurarMenu();
 
-});
+    btnAnterior.addEventListener("click", function() {
+        moverCarrusel(-1);
+    });
+
+    btnSiguiente.addEventListener("click", function() {
+        moverCarrusel(1);
+    });
+
+    document.getElementById("btn-tema").addEventListener("click", cambiarTema);
 
 
-function cambiarTema() {
+    window.addEventListener("resize", ajustarCarrusel);
 
-    document.body.classList.toggle("oscuro");
-    let boton = document.getElementById("btn-tema");
-    if (document.body.classList.contains("oscuro")) {
-        boton.textContent = "Modo Claro";
+    // Animaciones de aparición al desplazarse por la página.
+    const elementosAnimados = document.querySelectorAll(
+        ".acerca, .seccion, .subtitulos, .pregunta, .datos-contenedor, .contacto-contenedor, footer"
+    );
+
+    elementosAnimados.forEach(function(elemento) {
+        elemento.classList.add("animar-entrada");
+    });
+
+    if ("IntersectionObserver" in window) {
+        const observador = new IntersectionObserver(function(entradas, observer) {
+            entradas.forEach(function(entrada) {
+                if (entrada.isIntersecting) {
+                    entrada.target.classList.add("visible");
+                    observer.unobserve(entrada.target);
+                }
+            });
+        }, { threshold: 0.12 });
+
+        elementosAnimados.forEach(function(elemento) {
+            observador.observe(elemento);
+        });
     } else {
-        boton.textContent = "Modo Oscuro";
+        elementosAnimados.forEach(function(elemento) {
+            elemento.classList.add("visible");
+        });
     }
-}
-document.addEventListener("DOMContentLoaded", function() {
-    renderizarIndicadores();
-    aplicarDesplazamiento();
+
+    // Barra que muestra cuánto se recorrió de la página.
+    const barraProgreso = document.getElementById("barra-progreso");
+    const botonArriba = document.getElementById("volver-arriba");
+
+    function actualizarProgreso() {
+        const recorrido = document.documentElement.scrollHeight - window.innerHeight;
+        const porcentaje = recorrido > 0 ? (window.scrollY / recorrido) * 100 : 0;
+
+        barraProgreso.style.width = porcentaje + "%";
+        botonArriba.classList.toggle("mostrar", window.scrollY > 450);
+    }
+
+    window.addEventListener("scroll", actualizarProgreso, { passive: true });
+    actualizarProgreso();
+
+    botonArriba.addEventListener("click", function() {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // Resalta el enlace de la sección que se está viendo.
+    const secciones = document.querySelectorAll("main section[id]");
+    const enlacesMenu = document.querySelectorAll("#menu-principal a[href^='#']");
+
+    if ("IntersectionObserver" in window) {
+        const observadorSecciones = new IntersectionObserver(function(entradas) {
+            entradas.forEach(function(entrada) {
+                if (entrada.isIntersecting) {
+                    enlacesMenu.forEach(function(enlace) {
+                        const activo = enlace.getAttribute("href") === "#" + entrada.target.id;
+                        if (activo) {
+                            enlace.setAttribute("aria-current", "location");
+                        } else {
+                            enlace.removeAttribute("aria-current");
+                        }
+                    });
+                }
+            });
+        }, { rootMargin: "-35% 0px -55% 0px" });
+
+        secciones.forEach(function(seccion) {
+            observadorSecciones.observe(seccion);
+        });
+    }
 });
