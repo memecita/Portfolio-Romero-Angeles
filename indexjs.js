@@ -9,7 +9,7 @@ const proyectos = [
     {
         nombre: "Primer Formulario",
         descripcion: "Mi primer formulario, es solo una estructura.",
-        imagen: "proyecto2.png",
+        imagen: "proyecto2.PNG",
         tecnologias: ["HTML", "CSS"],
         enlace: "https://memecita.github.io/Primer-Formulario/"
     },
