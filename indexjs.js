@@ -13,6 +13,13 @@ const proyectos = [
         tecnologias: ["HTML", "CSS"],
         enlace: "https://memecita.github.io/Primer-Formulario/"
     },
+     {
+        nombre: "Hotel El Prisma",
+        descripcion: "Página de hotel de ejemplo.",
+        imagen: "proyecto7.PNG",
+        tecnologias: ["CANVA"],
+        enlace: "https://boar-mcjyms.my.canva.site/"
+    },
     {
         nombre: "Página Veterinaria",
         descripcion: "Página con temática de veterinaria y varias secciones.",
